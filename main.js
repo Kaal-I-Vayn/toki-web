@@ -1,16 +1,69 @@
 // ===== Toki: interacciones =====
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Nav sólido al hacer scroll + menú móvil
+// ----- Desplazamiento suave (Lenis, si cargó) -----
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lenis = null;
+if (window.Lenis && !reduce) {
+  lenis = new Lenis({ duration: 1.15, easing: t => 1 - Math.pow(1 - t, 4), anchors: { offset: -70 } });
+  const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
+const scrollToEl = el => (lenis ? lenis.scrollTo(el, { offset: -70 }) : el.scrollIntoView({ behavior: 'smooth' }));
+const lockScroll = on => {
+  document.body.style.overflow = on ? 'hidden' : '';
+  if (lenis) on ? lenis.stop() : lenis.start();
+};
+
+// ----- Nav: fondo al bajar, se esconde al bajar y aparece al subir -----
 const nav = document.querySelector('.nav');
-addEventListener('scroll', () => nav.classList.toggle('is-solid', scrollY > 40));
 const toggle = document.querySelector('.nav__toggle');
 const links = document.querySelector('.nav__links');
-toggle.addEventListener('click', () => {
-  const open = links.classList.toggle('is-open');
+let lastY = 0;
+function onScroll() {
+  const y = Math.max(0, scrollY);
+  nav.classList.toggle('is-solid', y > 40);
+  const goingDown = y > lastY + 4, goingUp = y < lastY - 4;
+  if (!links.classList.contains('is-open')) {
+    if (goingDown && y > 300) nav.classList.add('is-hidden');
+    else if (goingUp || y < 300) nav.classList.remove('is-hidden');
+  }
+  if (goingDown || goingUp) lastY = y;
+}
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+function setMenu(open) {
+  links.classList.toggle('is-open', open);
+  nav.classList.toggle('menu-open', open);
   toggle.setAttribute('aria-expanded', open);
-});
-links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('is-open')));
+  toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  if (open) nav.classList.remove('is-hidden');
+  lockScroll(open);
+}
+toggle.addEventListener('click', () => setMenu(!links.classList.contains('is-open')));
+links.querySelectorAll('a').forEach(a => a.addEventListener('click', e => {
+  const target = document.querySelector(a.getAttribute('href'));
+  if (!target) return;
+  e.preventDefault();
+  setMenu(false);
+  scrollToEl(target);
+}));
+
+// ----- Aparición de secciones al hacer scroll -----
+const revealSel = '.section h2, .section .eyebrow, .lead, .muted, .badges li, .mv__card, .service, .tabs, .album, .wa-card, .contact__list';
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+}), { rootMargin: '0px 0px -8% 0px' });
+function observeReveal(root = document) {
+  root.querySelectorAll(revealSel).forEach(el => {
+    if (el.classList.contains('reveal')) return;
+    const sibs = [...el.parentElement.children].filter(s => s.matches(revealSel));
+    el.style.setProperty('--d', Math.min(sibs.indexOf(el), 5) * 0.08 + 's');
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+}
 
 // Pestañas de paquetes
 function showTab(id) {
@@ -22,7 +75,7 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 document.querySelectorAll('.service').forEach(s => s.addEventListener('click', e => {
   e.preventDefault();
   showTab(s.getAttribute('href').slice(1));
-  document.getElementById('paquetes').scrollIntoView();
+  scrollToEl(document.getElementById('paquetes'));
 }));
 
 // ----- Lightbox genérico -----
@@ -30,23 +83,45 @@ const lb = document.getElementById('lightbox');
 const lbImg = lb.querySelector('img');
 const lbCount = lb.querySelector('.lightbox__count');
 let lbList = [], lbIdx = 0;
-function openLightbox(list, i) { lbList = list; lbIdx = i; renderLb(); lb.hidden = false; }
-function renderLb() {
-  lbImg.src = lbList[lbIdx];
+function fadeIn(el) { el.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-open'))); }
+function fadeOut(el, done) {
+  el.classList.remove('is-open');
+  setTimeout(() => { if (!el.classList.contains('is-open')) { el.hidden = true; done && done(); } }, reduce ? 0 : 450);
+}
+function openLightbox(list, i) { lbList = list; lbIdx = i; renderLb(true); fadeIn(lb); if (gallery.hidden) lockScroll(true); }
+function closeLightbox() { fadeOut(lb, () => { if (gallery.hidden) lockScroll(false); }); }
+function renderLb(instant) {
+  const src = lbList[lbIdx];
+  if (instant || reduce) lbImg.src = src;
+  else {
+    lbImg.classList.add('is-swapping');
+    const pre = new Image();
+    pre.onload = pre.onerror = () => setTimeout(() => { lbImg.src = src; lbImg.classList.remove('is-swapping'); }, 180);
+    pre.src = src;
+  }
   lbCount.textContent = lbList.length > 1 ? `${lbIdx + 1} / ${lbList.length}` : '';
   lb.querySelector('.lightbox__prev').hidden = lb.querySelector('.lightbox__next').hidden = lbList.length < 2;
 }
 function step(d) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; renderLb(); }
-lb.querySelector('.lightbox__close').onclick = () => (lb.hidden = true);
+lb.querySelector('.lightbox__close').onclick = closeLightbox;
 lb.querySelector('.lightbox__prev').onclick = () => step(-1);
 lb.querySelector('.lightbox__next').onclick = () => step(1);
-lb.addEventListener('click', e => { if (e.target === lb) lb.hidden = true; });
+lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+// Deslizar con el dedo en el visor
+let tx = null;
+lb.addEventListener('touchstart', e => (tx = e.touches[0].clientX), { passive: true });
+lb.addEventListener('touchend', e => {
+  if (tx === null || lbList.length < 2) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+});
 addEventListener('keydown', e => {
   if (!lb.hidden) {
-    if (e.key === 'Escape') lb.hidden = true;
+    if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
-  } else if (!gallery.hidden && e.key === 'Escape') closeGallery();
+  } else if (links.classList.contains('is-open') && e.key === 'Escape') setMenu(false);
+  else if (!gallery.hidden && e.key === 'Escape') closeGallery();
 });
 // Afiches de paquetes ampliables
 document.querySelectorAll('[data-zoom]').forEach(img => img.addEventListener('click', () =>
@@ -85,15 +160,13 @@ function openGallery(slug) {
     im.onclick = () => openLightbox(big, i);
     grid.appendChild(im);
   });
-  gallery.hidden = false;
   gallery.scrollTop = 0;
-  document.body.style.overflow = 'hidden';
+  fadeIn(gallery);
+  lockScroll(true);
 }
 function closeGallery() {
   history.pushState('', '', location.pathname + '#portafolio');
-  gallery.hidden = true;
-  document.body.style.overflow = '';
-  document.getElementById('portafolio').scrollIntoView();
+  fadeOut(gallery, () => lockScroll(false));
 }
 document.getElementById('gView').onclick = () =>
   gallery.scrollTo({ top: innerHeight, behavior: 'smooth' });
@@ -103,7 +176,8 @@ document.getElementById('gTop').onclick = () => gallery.scrollTo({ top: 0, behav
 function route() {
   const m = location.hash.match(/^#galeria\/(.+)$/);
   if (m) openGallery(m[1]);
-  else if (!gallery.hidden) { gallery.hidden = true; document.body.style.overflow = ''; }
+  else if (!gallery.hidden) fadeOut(gallery, () => lockScroll(false));
 }
 addEventListener('hashchange', route);
 route();
+observeReveal();

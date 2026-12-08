@@ -349,7 +349,7 @@
 </a>
 
 <!-- ============ VISTA DE GALERÍA (estilo álbum) ============ -->
-<div class="gallery" id="gallery" hidden>
+<div class="gallery" id="gallery" data-lenis-prevent hidden>
   <div class="gallery__cover" id="gCover">
     <div class="gallery__coverText">
       <h1 id="gTitle"></h1>
@@ -366,7 +366,7 @@
   <button class="gallery__top" id="gTop">Volver arriba</button>
 </div>
 
-<div class="lightbox" id="lightbox" hidden>
+<div class="lightbox" id="lightbox" data-lenis-prevent hidden>
   <button class="lightbox__close" aria-label="Cerrar">✕</button>
   <button class="lightbox__prev" aria-label="Anterior">‹</button>
   <img alt="">
@@ -374,7 +374,8 @@
   <span class="lightbox__count"></span>
 </div>
 
-<script src="galerias.js"></script>
-<script src="main.js"></script>
+<script src="https://unpkg.com/lenis@1/dist/lenis.min.js" defer></script>
+<script src="galerias.js" defer></script>
+<script src="main.js" defer></script>
 </body>
 </html>
