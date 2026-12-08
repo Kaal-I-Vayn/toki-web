@@ -1,7 +1,7 @@
 // ===== Medición de visitas y clics (Google Analytics 4 + Microsoft Clarity) =====
 // Pega aquí los IDs. Mientras estén vacíos, no se carga nada ni se muestra el aviso de cookies.
-const GA_ID = '';       // Google Analytics 4, formato "G-XXXXXXXXXX"
-const CLARITY_ID = '';  // Microsoft Clarity, formato de ~10 letras/números
+const GA_ID = 'G-YTDLEB0JZX';       // Google Analytics 4, formato "G-XXXXXXXXXX"
+const CLARITY_ID = 'zq297g05qa';  // Microsoft Clarity, formato de ~10 letras/números
 
 (function () {
   const enabled = Boolean(GA_ID || CLARITY_ID);
