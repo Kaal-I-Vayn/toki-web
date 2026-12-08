@@ -187,6 +187,14 @@ h3{font-size:1.25rem}
   .wa-card strong{font-size:1.7rem}
 }
 
+/* ===== Aviso de cookies ===== */
+.cookies{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:560px;margin:0 auto;background:#141416;color:#ddd;border:1px solid #2a2a2e;border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;font-size:.85rem;box-shadow:0 20px 50px rgba(0,0,0,.4);opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.cookies.is-in{opacity:1;transform:none}
+.cookies div{display:flex;gap:8px;flex-shrink:0}
+.cookies__no{color:#ddd;border-color:#444;background:none}
+.cookies__no:hover{border-color:#fff}
+@media (max-width:560px){.cookies{flex-direction:column;align-items:stretch;text-align:center}.cookies div{justify-content:center}}
+
 /* ===== Movimiento y fluidez ===== */
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
