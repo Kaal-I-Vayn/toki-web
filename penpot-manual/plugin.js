@@ -13,7 +13,7 @@ const log = (...a) => console.log('[toki]', ...a);
 const fontCache = {};
 function findFont(name) {
   if (!(name in fontCache)) {
-    try { fontCache[name] = penpot.fonts.findByName(name); } catch (e) { fontCache[name] = null; }
+    try { fontCache[name] = penpot.fonts.all.find(f => f.name === name) || penpot.fonts.findById('gfont-' + name.toLowerCase()) || penpot.fonts.findByName(name); } catch (e) { fontCache[name] = null; }
   }
   return fontCache[name];
 }
@@ -198,16 +198,16 @@ async function construccion() {
   newBoard('Construcción', C.white);
   header('06', 'Anatomía', 'Construcción del logo');
   // Retícula con unidad x = diámetro del punto rojo
-  const X0 = 360, Y0 = 330, LW = 1200, LH = Math.round(1200 * 350 / 762);
-  for (let i = 0; i <= 12; i++) rect(X0 + i * 100, Y0 - 20, 1, LH + 40, '#E9E9EC');
-  for (let j = 0; j <= 6; j++) rect(X0 - 20, Y0 + j * 100, LW + 40, 1, '#E9E9EC');
+  const X0 = 460, Y0 = 310, LW = 1000, LH = Math.round(1200 * 350 / 762);
+  for (let i = 0; i <= 10; i++) rect(X0 + i * 100, Y0 - 20, 1, LH + 40, '#E9E9EC');
+  for (let j = 0; j <= 5; j++) rect(X0 - 20, Y0 + j * 92, LW + 40, 1, '#E9E9EC');
   await image('img/logo-color-claro.png', X0, Y0, LW);
   const k = LW / 762;
   // marca la unidad x sobre el punto rojo
   const dx = X0 + 226 * k, dy = Y0 + 114 * k, dd = 170 * k;
   rect(dx, dy, dd, dd, null, { stroke: C.red, strokeWidth: 3, dashed: true, name: 'Unidad x' });
-  rect(dx, dy + dd + 16, dd, 2, C.red);
-  text('x', dx + dd / 2 - 8, dy + dd + 22, { size: 28, weight: 700, color: C.red });
+  rect(dx + dd + 6, dy, 2, dd, C.red);
+  text('x', dx + dd + 14, dy + dd - 6, { size: 28, weight: 700, color: C.red });
   text('La unidad de medida "x" es el diámetro del punto rojo. Con ella se definen el área de seguridad y las proporciones del logo. Proporción del logotipo completo: 2,18 : 1 (ancho : alto).',
     120, 900, { size: 22, weight: 400, color: '#55555B', w: 1500 });
 }
@@ -371,13 +371,13 @@ async function aplicaciones() {
   // Tarjeta de presentación (frente y dorso) 85 x 55 mm
   rect(120, 330, 540, 350, C.black, { radius: 16, name: 'Tarjeta · frente' });
   await image('img/logo-color-oscuro.png', 210, 420, 360);
-  rect(120, 710, 540, 350 - 80, C.white, { radius: 16, name: 'Tarjeta · dorso' });
+  rect(120, 710, 540, 220, C.white, { radius: 16, name: 'Tarjeta · dorso' });
   circle(160, 750, 16, C.red);
   text('Nombre Apellido', 188, 738, { size: 26, weight: 700 });
   text('Producción audiovisual', 160, 780, { size: 16, weight: 400, color: C.gray });
   text('WhatsApp +591 64023182\nTikTok @toki.media\nLa Paz · El Alto, Bolivia', 160, 830, { size: 17, weight: 400, lh: 1.6 });
-  await image('img/isotipo-claro.png', 560, 860, 70);
-  text('Tarjeta de presentación · 85 × 55 mm', 120, 945, { size: 16, weight: 500, color: C.gray });
+  await image('img/isotipo-claro.png', 570, 840, 60);
+  text('Tarjeta de presentación · 85 × 55 mm', 120, 950, { size: 16, weight: 500, color: C.gray });
   // Post 1:1
   await image('img/foto-pareja.jpg', 720, 330, 560, 560, { name: 'Post · foto' });
   rect(720, 330, 560, 560, C.black, { opacity: 0.35, name: 'Velo' });
@@ -386,15 +386,14 @@ async function aplicaciones() {
   circle(752, 793, 12, C.red);
   text('BODAS · 15 AÑOS · EVENTOS', 776, 782, { size: 15, weight: 600, ls: 3, color: C.red });
   text('Tu historia, en foto y video.', 752, 812, { size: 30, weight: 700, color: C.white });
-  text('Publicación para redes · 1080 × 1080 px', 720, 945, { size: 16, weight: 500, color: C.gray });
+  text('Publicación para redes · 1080 × 1080 px', 720, 950, { size: 16, weight: 500, color: C.gray });
   // Story / reel 9:16 con marca de agua
   await image('img/foto-novios.jpg', 1340, 330, 320, 570, { name: 'Story · foto' });
   rect(1340, 780, 320, 120, C.red);
   text('Agenda tu fecha', 1364, 800, { size: 26, weight: 700, color: C.white });
   text('WhatsApp 64023182', 1364, 840, { size: 18, weight: 400, color: C.white });
   await image('img/isotipo-oscuro.png', 1600, 350, 44);
-  text('Historia / Reel · 1080 × 1920 px', 1340, 945, { size: 16, weight: 500, color: C.gray });
-  text('Marca de agua: isotipo blanco al 80 % en una esquina superior, a ½x del borde.', 1700, 400, { size: 15, weight: 400, color: '#55555B', w: 120 });
+  text('Historia / Reel · 1080 × 1920 px · isotipo como marca de agua', 1340, 950, { size: 16, weight: 500, color: C.gray });
 }
 
 async function cierre() {
