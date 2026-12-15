@@ -28,7 +28,12 @@ function applyFont(t, family, weight) {
 }
 
 let board = null;
-function add(shape) { board.appendChild(shape); return shape; }
+function add(shape) {
+  board.appendChild(shape);
+  // appendChild deja la forma al fondo del tablero; la subimos para respetar el orden de dibujo.
+  try { shape.bringToFront(); } catch (e) {}
+  return shape;
+}
 function pos(s, x, y) { s.x = board.x + x; s.y = board.y + y; return s; }
 
 function rect(x, y, w, h, color, opts = {}) {
@@ -403,6 +408,7 @@ async function cierre() {
 function biblioteca() {
   try {
     const lib = penpot.library.local;
+    if (lib.colors.some(c => c.name === 'Rojo Toki')) return;
     [['Rojo Toki', C.red], ['Negro Toki', C.black], ['Blanco', C.white], ['Rojo profundo', C.redDeep], ['Gris medio', C.gray], ['Hueso', C.bone]]
       .forEach(([n, hex]) => { const c = lib.createColor(); c.name = n; c.path = 'Toki'; c.color = hex; c.opacity = 1; });
     [['Título', 64, '700'], ['Subtítulo', 32, '600'], ['Etiqueta', 14, '600'], ['Cuerpo', 18, '300']].forEach(([n, s, w]) => {
