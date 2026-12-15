@@ -1,7 +1,7 @@
 {
   "name": "Toki · Manual de identidad",
   "description": "Genera el Manual de Identidad Corporativa de Toki Producción Audiovisual.",
-  "code": "https://cdn.jsdelivr.net/gh/kaal-i-vayn/toki-web@c729ebc3535686be43f3aca6c8e4e4fc872340b6/penpot-manual/plugin.js",
+  "code": "https://cdn.jsdelivr.net/gh/kaal-i-vayn/toki-web@f3770dd59ea1a0c54183facbf3db7935f587b935/penpot-manual/plugin.js",
   "icon": "https://cdn.jsdelivr.net/gh/kaal-i-vayn/toki-web@40807f5cf4d9d5e85649ae56e41434024c6b5e07/penpot-manual/icon.png",
   "permissions": ["content:read", "content:write", "library:read", "library:write"]
 }
